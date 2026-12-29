@@ -1,0 +1,12 @@
+const a=require('assert'),X=require('../public/js/summary.js');
+const mk=(n,o)=>Array.from({length:n},()=>({consent:true,group:'working',often:'most',fullness:'often',length:'under_10',uses:['video'],health:['none'],phone:'yes',...o}));
+let s=X.summarise(mk(12).concat(mk(4,{group:'older'})));a.equal(s.everyone.n,12);a(s.totalLeavesOutHidden&&s.someHidden);a.equal(s.groups.length,1);
+s=X.summarise(mk(12).concat(mk(6,{group:'older'}),mk(6,{group:'carer'})));a.equal(s.everyone.n,24);a(!s.totalLeavesOutHidden);
+s=X.summarise(mk(9));a.equal(s.everyone,null);
+s=X.summarise(mk(12).concat(mk(3,{often:'never',uses:['not_used']})));a.equal(s.everyone.phoneOut,80);a.equal(s.everyone.noticesAway,null);a.equal(s.everyone.uses[0],100);
+s=X.summarise(mk(12).concat(mk(5,{health:['fasting']})));a.equal(s.everyone.n,12);
+s=X.summarise(mk(12,{group:undefined}));a.equal(s.groups[0].id,'other');
+a.equal(mk(3,{group:'medical'}).filter(X.eligible).length,3);for(const o of [{phone:'no'},{health:['medicine']},{health:[]},{health:undefined},{group:'student'}])a.equal(mk(1,{group:'medical',...o}).filter(X.eligible).length,0);
+a.deepEqual(X.repeats([{group:'other'},{group:'other'},{group:'older'}]),[true,true,false]);
+const c=X.toCsv([{version:'=1+1',submitted:'x',health:['a','b'],group:'medical'}]);a(c.includes(`"'=1+1"`)&&c.includes('"a; b"'));
+s=X.summarise(X.madeUp(200));console.log('summary ok',s.groups.map(g=>g.id+g.n).join(' '));

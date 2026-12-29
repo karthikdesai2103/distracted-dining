@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // A researcher is anyone whose email address is the name of a document in "researchers".
+    function isResearcher() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/researchers/$(request.auth.token.email));
+    }
+    function surveyIsOpen() {
+      return get(/databases/$(database)/documents/public/status).data.open == true;
+    }
+    // Answers are short codes such as "under_10", so nobody can save free text.
+    function code(d, k) {
+      return !(k in d) || (d[k] is string && d[k].matches('^[a-z0-9_]{1,24}$'));
+    }
+    function codes(d, k, max) {
+      return !(k in d) || (d[k] is list && d[k].size() <= max && d[k].join(',').size() <= 2000 && d[k].join(',').matches('^[a-z0-9_:,]*$'));
+    }
+    function validAnswer(d) {
+      return d.keys().hasOnly(['consent', 'version', 'submittedAt', 'group', 'age', 'company', 'phone', 'health', 'often', 'uses', 'length', 'fullness', 'items'])
+        && d.consent == true
+        && d.version is string && d.version.matches('^[a-z0-9_.-]{1,24}$')
+        && d.submittedAt == request.time
+        && code(d, 'group') && code(d, 'age') && code(d, 'company') && code(d, 'phone')
+        && code(d, 'often') && code(d, 'length') && code(d, 'fullness')
+        && codes(d, 'health', 8) && codes(d, 'uses', 8) && codes(d, 'items', 90);
+    }
+
+    match /responses/{id} {
+      allow create: if surveyIsOpen() && validAnswer(request.resource.data);
+      allow read: if isResearcher();
+      // No update or delete from the website, for anyone.
+    }
+    match /public/{name} {
+      allow get: if name in ['summary', 'status'];
+      allow create, update: if name in ['summary', 'status'] && isResearcher();
+    }
+    match /researchers/{email} {
+      allow get: if request.auth != null && request.auth.token.email_verified == true && request.auth.token.email == email;
+      // Added only in the Firebase console.
+    }
+  }
+}

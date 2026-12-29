@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Survey results | Distracted Dining</title>
+<meta name="description" content="Survey totals on phones at meals, eating speed and fullness, compared across groups of people.">
+<meta property="og:title" content="Survey results | Distracted Dining">
+<meta property="og:description" content="Survey totals on phones at meals, eating speed and fullness, compared across groups of people.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/site.css">
+<script src="js/firebase-config.js" defer></script>
+<script src="js/survey-questions.js" defer></script>
+<script src="js/summary.js" defer></script>
+<script src="js/store.js" defer></script>
+<script src="js/ui.js" defer></script>
+<script src="js/results.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main content</a>
+<header class="u147"><nav class="u2" aria-label="Main"><div class="u3">
+<a class="u63" href="index.html"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#3B1040"/><circle cx="17" cy="17" r="11" fill="none" stroke="#FFC229" stroke-width="1.5"/><rect x="13" y="9" width="8" height="16" rx="2" fill="#FFC229"/></svg><span>Distracted Dining</span></a>
+<div class="u5">
+<a class="u64" href="people.html">Who it affects</a>
+<a class="u64" href="evidence.html">The evidence</a>
+<a class="u64" href="meal-check.html">Meal check</a>
+<a class="u64" href="seven-meals.html">Seven meals</a>
+<a class="u64" href="survey.html">Survey</a>
+<a class="u167" href="results.html" aria-current="page">Results</a>
+</div></div></nav><div class="u168"><div class="u169"><h1 class="u148">What people told us</h1><p class="u149">Survey answers, added up by group. Choose a group to see how its meals compare.</p></div></div></header>
+<div data-practice class="practice" hidden><p class="u124"></p></div>
+<main id="main" class="results-page"><div class="u124">
+<noscript><p>The results need JavaScript. Please turn it on in your browser and reload the page.</p></noscript>
+<p id="loading" role="status">Loading the results…</p>
+<section id="no-results" class="card empty" hidden><h2></h2><p></p><a class="u54" href="survey.html">Take the survey</a></section>
+<div id="results" hidden>
+<div id="tabs" role="group" aria-label="Choose a group"></div>
+<div class="kpis"><div><span>Answers</span><strong id="k-n"></strong><small><span data-who>all groups</span></small></div><div><span>Phone out at most meals</span><strong id="k-out"></strong><small>Most meals or every meal</small></div><div><span>Main meal under 10 minutes</span><strong id="k-quick"></strong><small>Self-reported time</small></div><div><span>Often notice fullness</span><strong id="k-full"></strong><small>Often or almost always</small></div></div>
+<div class="cards">
+<section class="card"><h3 class="u172">How often is a phone out during meals?</h3><p class="hint">Share of answers, <span data-who>all groups</span></p><div id="c-often"></div></section>
+<section class="card"><h3 class="u172">Which groups have a phone out at most meals?</h3><p class="hint">Share of each group who said most or every meal</p><div id="c-groups"></div></section>
+<section class="card"><h3 class="u172">Do people notice when they are full?</h3><p class="hint">Share who often or almost always notice, by phone habit</p><ul class="key"><li><i class="u173"></i>Phone out at half of meals or fewer</li><li><i class="u174"></i>Phone out at most meals</li></ul><div id="c-full"></div></section>
+<section class="card"><h3 class="u172">What are people doing on the phone?</h3><p class="hint">Share of people who use a phone at meals, <span data-who>all groups</span>. They could choose several.</p><div id="c-uses"></div></section>
+</div>
+<section class="card"><h3 class="u172">The same figures as a table</h3><p class="hint"><span id="hidden-note"></span> <span id="updated"></span></p><div class="scroll" tabindex="0" role="region" aria-label="Results table"><table id="table"><thead><tr><th scope="col">Group</th><th scope="col">Answers</th><th scope="col">Phone out at most meals</th><th scope="col">Main meal under 10 minutes</th><th scope="col">Often notice fullness</th></tr></thead><tbody></tbody></table></div></section>
+<section class="card dark"><h3 class="u175">How to read these results</h3><p class="u36">People described their own habits, and they chose to take part. The charts can show that two things go together. They cannot show that one causes the other. Answers from people with a condition, medicine or fast that affects appetite are analysed separately and are not in these charts.</p><a class="u176" href="survey.html">Add your answers</a></section>
+</div></div></main>
+<footer class="u55"><div class="u56">
+<div class="u57"><span class="u58">Mindless bites, mindful futures</span><p class="u59">An awareness project on smartphones and eating habits, for anyone who eats with a screen nearby. Run by a research team at [COLLEGE NAME].</p></div>
+<div class="u60"><a class="u61" href="people.html">Who it affects</a>
+<a class="u61" href="evidence.html">The evidence</a>
+<a class="u61" href="meal-check.html">Meal check</a>
+<a class="u61" href="seven-meals.html">Seven meals</a>
+<a class="u61" href="survey.html">Survey</a>
+<a class="u61" href="results.html">Results</a>
+<a class="u61" href="study.html">The study</a>
+</div>
+<div class="u57"><p class="u59">This site offers general information, not medical advice. If food or eating is causing you distress, please talk to a doctor or a counselling service. You can reach us at [CONTACT].</p><p class="u59">Study team: [EMAIL]</p></div>
+</div></footer>
+</body>
+</html>
