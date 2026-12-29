@@ -69,7 +69,8 @@ if '--preview' in sys.argv:
 <div id="page"></div>
 {tpl}
 <script>window.PREVIEW = true;</script>
-{''.join('<script>'+(pub/'js'/s).read_text()+'</script>' for s in libs)}
+<script>window.FIREBASE_CONFIG = {{}}; /* the preview never uses the real database */</script>
+{''.join('<script>'+(pub/'js'/s).read_text()+'</script>' for s in libs[1:])}
 <script>
 {{
 const START = {{

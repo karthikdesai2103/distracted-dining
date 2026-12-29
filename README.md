@@ -9,7 +9,7 @@ Plain HTML, CSS and JavaScript, hosted on Google Firebase's free plan (Spark).
 - `public/js/survey-questions.js` holds every survey question.
 - `firestore.rules` decides who can read and write the survey answers.
 
-Until `public/js/firebase-config.js` is filled in, the site is a practice copy: answers stay in the visitor's browser.
+The site uses the Firebase project `distracted-dining`. The practice copy made by `python3 src/build.py --preview` never touches it.
 
 ## Going live
 
@@ -20,7 +20,7 @@ Until `public/js/firebase-config.js` is filled in, the site is a practice copy: 
 5. Under Project settings, add a Web app and copy its values into `public/js/firebase-config.js`.
 6. Under App Check, register the web app with reCAPTCHA Enterprise and put the site key in `appCheckKey`. Turn on enforcement for Firestore after a test answer has gone through.
 7. Replace `[COLLEGE NAME]`, `[CONTACT]`, `[EMAIL]` and `[APPROVAL NUMBER]` in `src/`, and run the build.
-8. In `.firebaserc`, set your project ID. Then run `npx firebase-tools login` and `npx firebase-tools deploy`.
+8. Run `npx firebase-tools login` and `npx firebase-tools deploy`.
 9. Open `/research.html`, sign in, and open the survey when the study team is ready. The button stays off until the `approved` is set to `true` in `survey-questions.js`, which you do after step 7.
 
 ## Tests
