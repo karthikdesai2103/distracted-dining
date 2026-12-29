@@ -51,9 +51,9 @@ body=f'''<header style="background: {T}">{nav('index.html')}
 {step('Check in','Halfway through, ask yourself how full you feel.')}
 </ol></div></section>
 <section style="background: {S}; {PAD}"><div style="{BOX}; {grid(440,'36px 80px')}; align-items: center">
-<div style="display: flex; flex-direction: column; align-items: flex-start; gap: 22px">{h2('Most of this evidence comes from labs. Tell us about your real meals.')}{p('Our survey asks adults of every age how they eat, how fast, and what their phone is doing at the time.',A,19)}<div style="display: flex; flex-wrap: wrap; gap: 12px 26px; align-items: center">{btn('Take the survey','survey.html',R)}{link('See the results','results.html')}</div></div>
+<div style="display: flex; flex-direction: column; align-items: flex-start; gap: 22px">{h2('Most of this evidence comes from labs. Tell us about your real meals.')}{p('Our survey asks adults of every age about their phone, how fast they eat and when they feel full.',A,19)}<div style="display: flex; flex-wrap: wrap; gap: 12px 26px; align-items: center">{btn('Take the survey','survey.html',R)}{link('See the results','results.html')}</div></div>
 <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column">
-{step('Agree to take part','It is voluntary, and you can stop at any point.')}{step('Tell us about you','Your age band and who you usually eat with. No name needed.')}{step('Describe your meals','How long they take, and where your phone is.')}</ol>
+{step('Agree to take part','It is voluntary, and you can stop at any point.')}{step('Tell us about you','Your age and which group fits you. Your name is optional.')}{step('Answer the questions','Your phone habits, your appetite and your attention. It takes about 5 minutes.')}</ol>
 </div></section>
 {foot()}'''
 write('index.html','Distracted Dining: mindless bites, mindful futures',body,'What smartphones do to how much, how fast and how memorably we eat, with evidence, tips for every age and a short survey.')

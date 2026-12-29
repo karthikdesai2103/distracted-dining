@@ -8,35 +8,49 @@
     { id: 'working', label: 'Working adults', of: ['working'] },
     { id: 'carers', label: 'Parents and carers', of: ['carer'] },
     { id: 'older', label: 'Older adults', of: ['older'] },
-    { id: 'other', label: 'Everyone else', of: ['other', undefined, null, ''] }
+    { id: 'other', label: 'Everyone else', of: ['other'] }
   ];
-  const codes = q => S.questions[q].options.map(o => o[0]);
-  const EXCLUDE = ['eating_disorder', 'medicine', 'fasting'];
-  const separate = r => (r.health || []).some(h => EXCLUDE.includes(h));
-  const eligible = r => r.group === 'medical' && r.phone === 'yes' && (r.health || []).includes('none') && r.consent === true;
-  const phoneOut = r => r.often === 'most' || r.often === 'every';
-  const notices = r => r.fullness === 'often' || r.fullness === 'always';
+  const eligible = r => r.group === 'medical'; // Everyone saved has already passed the three checks.
+  const round1 = x => Math.round(x * 10) / 10;
+
+  // One person's score, or null if the answers are incomplete.
+  function score(r, id) {
+    const s = S.scores[id], top = S.scales.find(x => x.id === s.scale).answers.length, given = r[s.scale] || [];
+    const v = s.items.map(i => { const a = given[i - 1]; return (s.flip || []).includes(i) ? top + 1 - a : a; });
+    if (v.some(x => !(x >= 1 && x <= top))) return null;
+    const sum = v.reduce((p, q) => p + q, 0);
+    return s.total ? sum : sum / v.length;
+  }
+  // True or false for men and women, null for others because the cut-offs were only set for those two.
+  function highPhone(r) {
+    const limit = S.scores.phone.cutoff[r.gender], v = score(r, 'phone');
+    return limit === undefined || v === null ? null : v >= limit;
+  }
+  const phoneOut = r => r.mealPhone === 'most' || r.mealPhone === 'every';
   const share = (rows, test) => rows.length < MIN ? null : Math.round(100 * rows.filter(test).length / rows.length);
+  function mean(rows, id) {
+    const v = rows.map(r => score(r, id)).filter(x => x !== null);
+    return v.length < MIN ? null : round1(v.reduce((p, q) => p + q, 0) / v.length);
+  }
+  const TRAITS = ['fullness', 'slowness', 'awareness', 'focus'];
+  const traits = rows => Object.fromEntries(TRAITS.map(t => [t, mean(rows, t)]));
 
   function figures(rows) {
-    const has = k => rows.filter(r => codes(k).includes(r[k]));
-    const often = has('often');
-    const users = rows.filter(r => r.often !== 'never' && (r.uses || []).length && !r.uses.includes('not_used'));
-    const both = often.filter(r => codes('fullness').includes(r.fullness));
-    return {
-      n: rows.length,
-      phoneOut: share(often, phoneOut),
-      quick: share(has('length'), r => r.length === 'under_10'),
-      notices: share(has('fullness'), notices),
-      often: codes('often').map(c => share(often, r => r.often === c)),
-      uses: codes('uses').filter(c => c !== 'not_used').map(c => share(users, r => r.uses.includes(c))),
-      noticesAway: share(both.filter(r => !phoneOut(r)), notices),
-      noticesOut: share(both.filter(phoneOut), notices)
-    };
+    const rated = rows.filter(r => highPhone(r) !== null);
+    const out = Object.assign({ n: rows.length, highPhone: share(rated, highPhone) }, traits(rows), {
+      agree: S.scales[0].items.map((_, i) => share(rows, r => r.sas[i] >= 4)),
+      low: traits(rated.filter(r => !highPhone(r))), high: traits(rated.filter(highPhone))
+    });
+    if (S.questions.mealPhone) {
+      const said = rows.filter(r => r.mealPhone);
+      out.mealPhone = S.questions.mealPhone.options.map(o => share(said, r => r.mealPhone === o[0]));
+      out.phoneOut = share(said, phoneOut);
+    }
+    return out;
   }
 
   function summarise(all) {
-    const rows = all.filter(r => !separate(r));
+    const rows = all;
     const split = GROUPS.map(g => ({ g, rows: rows.filter(r => g.of.includes(r.group)) }));
     const small = split.filter(x => x.rows.length && x.rows.length < MIN);
     const shown = split.filter(x => x.rows.length >= MIN);
@@ -51,8 +65,8 @@
     };
   }
 
-  const KEYS = Object.keys(S.questions);
-  const sameKey = r => JSON.stringify(KEYS.map(k => [].concat(r[k] || []).slice().sort()).concat([(r.items || []).slice().sort()]));
+  const KEYS = Object.keys(S.questions), SCALES = S.scales.map(x => x.id);
+  const sameKey = r => JSON.stringify(KEYS.concat(SCALES).map(k => r[k]));
   function repeats(all) {
     const seen = {};
     all.forEach(r => { const k = sameKey(r); seen[k] = (seen[k] || 0) + 1; });
@@ -64,34 +78,33 @@
   const sheet = lines => '\ufeff' + lines.map(l => l.map(cell).join(',')).join('\r\n');
 
   function toCsv(all) {
-    const items = S.scales.flatMap(s => s.items.map(i => i[0]));
-    const head = ['code', 'submitted', 'version'].concat(KEYS, items, ['study_eligible', 'analysed_separately', 'identical_to_another']);
-    const rep = repeats(all);
-    const yes = b => b ? 'yes' : 'no';
-    const lines = all.map((r, i) => {
-      const scale = Object.fromEntries((r.items || []).map(x => x.split(':')));
-      return [r.id, r.submitted, r.version].concat(KEYS.map(k => [].concat(r[k] || []).join('; ')), items.map(k => scale[k]), [yes(eligible(r)), yes(separate(r)), yes(rep[i])]);
-    });
+    const head = ['code', 'submitted', 'version'].concat(KEYS, S.scales.flatMap(x => x.items.map((_, i) => x.id + '_' + (i + 1))),
+      ['sas_total', 'sas_at_or_above_cutoff', 'aebq_fullness_3_items', 'aebq_slowness', 'meq_awareness', 'meq_focus_reversed', 'counts_toward_study', 'identical_to_another']);
+    const rep = repeats(all), yes = b => b === null ? '' : b ? 'yes' : 'no';
+    const lines = all.map((r, i) => [r.id, r.submitted, r.version].concat(KEYS.map(k => r[k]), S.scales.flatMap(x => x.items.map((_, j) => (r[x.id] || [])[j])),
+      [score(r, 'phone'), yes(highPhone(r))], TRAITS.map(t => { const v = score(r, t); return v === null ? '' : Math.round(v * 100) / 100; }), [yes(eligible(r)), yes(rep[i])]));
     return sheet([head].concat(lines));
   }
   const peopleCsv = people => sheet([['code', 'submitted', 'name', 'email']].concat(people.map(p => [p.id, p.submitted, p.name, p.email])));
 
   function made_up(count) { // Invented answers for trying out the practice copy.
     let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    const pick = (k, w) => { let x = rnd() * w.reduce((a, b) => a + b, 0); return codes(k)[w.findIndex(v => (x -= v) < 0)]; };
-    const mix = { medical: 28, student: 14, working: 28, carer: 17, older: 10, other: 3 };
+    const pick = (list, w) => { let x = rnd() * w.reduce((a, b) => a + b, 0); return list[w.findIndex(v => (x -= v) < 0)]; };
+    const near = (mid, top) => Math.max(1, Math.min(top, Math.round(mid + (rnd() + rnd() - 1) * 2)));
     return Array.from({ length: count }, () => {
-      const g = pick('group', Object.values(mix)), young = g === 'medical' || g === 'student', old = g === 'older';
-      const often = pick('often', young ? [5, 18, 20, 35, 22] : old ? [35, 35, 15, 10, 5] : [10, 27, 22, 26, 15]);
-      const out = often === 'most' || often === 'every';
-      const uses = often === 'never' ? ['not_used'] : ['video', 'social', 'messages', 'work', 'reading'].filter((c, i) => rnd() < [.55, .5, .5, .3, .25][i]);
-      const h = rnd();
-      return { practice: true, consent: true, version: 'practice', submitted: '', group: g, age: young ? '18_24' : old ? '60_up' : pick('age', [0, 50, 45, 5]),
-        company: pick('company', [25, 35, 25, 15]), phone: rnd() < .96 ? 'yes' : 'no', health: h < .04 ? ['medicine'] : h < .07 ? ['fasting'] : h < .1 ? ['no_answer'] : ['none'],
-        often, uses, length: pick('length', out ? [42, 38, 15, 5] : [22, 43, 25, 10]), fullness: pick('fullness', out ? [22, 38, 28, 12] : [10, 26, 38, 26]) };
+      const g = pick(['medical', 'student', 'working', 'carer', 'older', 'other'], [30, 14, 26, 17, 10, 3]), young = g === 'medical' || g === 'student', old = g === 'older';
+      const tie = (young ? 3.5 : old ? 2.2 : 3) + (rnd() - .5) * 2; // how attached this person is to their phone
+      const r = { practice: true, consent: true, version: 'practice', submitted: '', group: g, age: young ? 18 + Math.floor(rnd() * 6) : old ? 60 + Math.floor(rnd() * 20) : 25 + Math.floor(rnd() * 33), gender: pick(['male', 'female', 'other'], [47, 50, 3]) };
+      if (g === 'medical') { r.year = pick(['1', '2', '3', '4'], [1, 1, 1, 1]); r.residence = pick(['hosteler', 'day_scholar'], [6, 4]); }
+      if (S.questions.mealPhone) r.mealPhone = ['never', 'some', 'half', 'most', 'every'][near(tie, 5) - 1];
+      r.sas = Array.from({ length: 10 }, () => near(tie, 6));
+      const slow = 4.4 - tie * .5;
+      r.aebq = [slow, slow, slow, 6 - slow, slow, slow, slow].map(m => near(m, 5));
+      r.meq = [0, 0, 0, 0, 0, 0, 0, 1, 1, 1].map(f => near(f ? 1.2 + tie * .35 : 3.6 - tie * .3, 4));
+      return r;
     });
   }
 
-  const api = { MIN, GROUPS, summarise, eligible, separate, repeats, toCsv, peopleCsv, madeUp: made_up };
+  const api = { MIN, GROUPS, summarise, eligible, score, highPhone, repeats, toCsv, peopleCsv, madeUp: made_up };
   if (typeof module !== 'undefined') module.exports = api; else window.SUMMARY = api;
 })();

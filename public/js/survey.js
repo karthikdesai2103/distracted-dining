@@ -5,25 +5,31 @@
   const last = sections.length - 1;
   let step = 0, sending = false;
 
+  const choices = (name, options) => el('div', { class: 'opts' }, options.map(([v, label]) => el('label', { class: 'opt' }, el('input', { type: 'radio', name, value: String(v) }), el('span', {}, label))));
   function question(id, q) {
-    const type = q.multi ? 'checkbox' : 'radio';
-    const inputs = q.options.map(([code, label, alone]) => el('label', { class: 'opt' }, el('input', { type, name: id, value: code, 'data-alone': alone ? 'yes' : null }), el('span', {}, label)));
-    const box = el('fieldset', { class: 'q' }, el('legend', {}, q.title), q.hint ? el('p', { class: 'hint' }, q.hint) : null, el('div', { class: 'opts' }, inputs));
-    if (q.multi) box.addEventListener('change', e => {
-      if (!e.target.checked) return;
-      const alone = e.target.dataset.alone;
-      box.querySelectorAll('input').forEach(i => { if (i !== e.target && (alone || i.dataset.alone)) i.checked = false; });
-    });
-    return box;
+    if (q.number) return el('div', { class: 'q', 'data-q': id }, el('label', { class: 'big', for: 'q-' + id }, q.title), el('input', { id: 'q-' + id, class: 'number', type: 'text', inputmode: 'numeric', maxlength: '3', autocomplete: 'off' }));
+    return el('fieldset', { class: 'q', 'data-q': id }, el('legend', {}, q.title), q.hint ? el('p', { class: 'hint' }, q.hint) : null, choices(id, q.options));
   }
-  function scale(s) {
-    const rows = s.items.map(([code, text]) => el('fieldset', { class: 'item' }, el('legend', {}, text),
-      el('div', { class: 'opts' }, s.answers.map(([v, label]) => el('label', { class: 'opt' }, el('input', { type: 'radio', name: code, value: v }), el('span', {}, label))))));
-    return el('section', { class: 'scale' }, el('h3', {}, s.name), el('p', { class: 'hint' }, s.about),
-      rows.length ? rows : el('p', { class: 'todo' }, 'The statements from this questionnaire will appear here once the study team adds them.'));
+  const scale = s => el('section', { class: 'scale' }, el('h3', {}, s.name), el('p', { class: 'hint' }, s.about),
+    s.items.map((text, i) => el('fieldset', { class: 'item', 'data-q': s.id + i }, el('legend', {}, text), choices(s.id + i, s.answers.map((l, j) => [j + 1, l])))));
+  const area = name => form.querySelector(`[data-fields=${name}]`);
+  Object.entries(S.questions).forEach(([id, q]) => area(q.step).append(question(id, q)));
+  S.checks.forEach(c => area('checks').append(question(c.id, { title: c.title, options: [['yes', 'Yes'], ['no', 'No']] })));
+  S.scales.forEach(s => area(s.step).append(scale(s)));
+
+  const value = name => { const i = form.querySelector(`input[name="${name}"]:checked`); return i ? i.value : null; };
+  const applies = q => !q.only || value('group') === q.only;
+  function fitGroup() { Object.entries(S.questions).forEach(([id, q]) => { form.querySelector(`[data-q=${id}]`).hidden = !applies(q); }); }
+  form.addEventListener('change', e => { if (e.target.name === 'group') fitGroup(); const b = e.target.closest('.missing'); if (b) b.classList.remove('missing'); });
+  const age = () => { const t = $('#q-age').value.trim(); return /^\d{1,3}$/.test(t) ? +t : null; };
+
+  // Marks the unanswered questions on this step and returns the first one.
+  function missing() {
+    const left = [...sections[step].querySelectorAll('[data-q]')].filter(b => !b.hidden && (b.dataset.q === 'age' ? age() === null || age() > S.questions.age.number[1] : !b.querySelector('input:checked')));
+    sections[step].querySelectorAll('[data-q]').forEach(b => b.classList.toggle('missing', left.includes(b)));
+    return left;
   }
-  Object.entries(S.questions).forEach(([id, q]) => form.querySelector(`[data-fields=${q.step}]`).append(question(id, q)));
-  form.querySelector('[data-fields=scales]').append(...S.scales.map(scale));
+  const cannotJoin = () => (step === 1 && age() < S.questions.age.number[0]) || (step === 2 && S.checks.some(c => value(c.id) !== c.pass));
 
   const contact = $('#contact');
   if (S.contact === 'none') contact.remove();
@@ -54,22 +60,17 @@
   }
   function collect() {
     const a = { consent: true, version: S.version };
-    Object.entries(S.questions).forEach(([id, q]) => {
-      const v = [...form.querySelectorAll(`input[name="${id}"]:checked`)].map(i => i.value);
-      if (v.length) a[id] = q.multi ? v : v[0];
-    });
-    const items = S.scales.flatMap(s => s.items).map(([c]) => { const i = form.querySelector(`input[name="${c}"]:checked`); return i && c + ':' + i.value; }).filter(Boolean);
-    if (items.length) a.items = items;
+    Object.entries(S.questions).forEach(([id, q]) => { if (applies(q)) a[id] = q.number ? age() : value(id); });
+    S.scales.forEach(s => { a[s.id] = s.items.map((_, i) => +value(s.id + i)); });
     return a;
   }
   async function send() {
     const answers = collect();
-    if (Object.keys(answers).length < 3) { hint.textContent = 'Please answer at least one question before you finish.'; return; }
     sending = true; next.disabled = back.disabled = true; hint.textContent = 'Sending your answers…';
     try {
       await Store.submit(answers, person());
       Store.local.set('taken', true);
-      form.reset(); show(last, true);
+      form.reset(); fitGroup(); show(last, true);
     } catch (e) {
       hint.textContent = 'Your answers did not go through. They are still here, so check your connection and press the button again.';
     }
@@ -80,6 +81,16 @@
     if (sending) return;
     if (step === 0 && !$('#agree').checked) { hint.textContent = 'Please tick the box above to continue.'; $('#agree').focus(); return; }
     if (step === 1 && typeof person() === 'string') { hint.textContent = person(); return; }
+    const left = missing();
+    if (left.length) {
+      hint.textContent = left[0].dataset.q === 'age' && $('#q-age').value.trim() ? 'Please enter your age as a number.' : left.length === 1 ? 'Please answer the question marked above.' : `Please answer the ${left.length} questions marked above.`;
+      left[0].querySelector('input').focus({ preventScroll: true }); left[0].scrollIntoView({ block: 'center' }); return;
+    }
+    if (cannotJoin()) {
+      form.reset(); fitGroup(); $('#survey-area').hidden = true;
+      say('This survey is not a match for you', 'Thank you for your time. You are not eligible to take part in this study, and none of your answers were saved.', el('a', { class: 'big-link', href: 'seven-meals.html' }, 'Try a phone-free meal'));
+      $('main').scrollIntoView(); return;
+    }
     if (step === last - 1) send(); else show(step + 1, true);
   });
   back.addEventListener('click', () => show(step - 1, true));
@@ -88,7 +99,7 @@
     message.replaceChildren(el('h2', {}, title), el('p', {}, text), button || null);
     message.hidden = false;
   }
-  const begin = () => { message.hidden = true; $('#survey-area').hidden = false; show(0); };
+  const begin = () => { message.hidden = true; $('#survey-area').hidden = false; fitGroup(); show(0); };
   UI.practiceNote('Practice copy. Your answers stay in this browser and are not sent to anyone.');
   say('One moment', 'Checking whether the survey is open.');
   Store.isOpen().then(open => {

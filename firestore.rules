@@ -11,23 +11,23 @@ service cloud.firestore {
     function surveyIsOpen() {
       return get(/databases/$(database)/documents/public/status).data.open == true;
     }
-    // Answers are short codes such as "under_10", so nobody can save free text.
-    function code(d, k) {
-      return !(k in d) || (d[k] is string && d[k].matches('^[a-z0-9_]{1,24}$'));
-    }
-    function codes(d, k, max) {
-      return !(k in d) || (d[k] is list && d[k].size() <= max && d[k].join(',').size() <= 2000 && d[k].join(',').matches('^[a-z0-9_:,]*$'));
-    }
+    // The number of answers and the choices must match public/js/survey-questions.js exactly.
     function validAnswer(d) {
-      return d.keys().hasOnly(['consent', 'version', 'submittedAt', 'group', 'age', 'company', 'phone', 'health', 'often', 'uses', 'length', 'fullness', 'items'])
+      return d.keys().hasOnly(['consent', 'version', 'submittedAt', 'group', 'age', 'gender', 'year', 'residence', 'mealPhone', 'sas', 'aebq', 'meq'])
         && d.consent == true
         && d.version is string && d.version.matches('^[a-z0-9_.-]{1,24}$')
         && d.submittedAt == request.time
-        && code(d, 'group') && code(d, 'age') && code(d, 'company') && code(d, 'phone')
-        && code(d, 'often') && code(d, 'length') && code(d, 'fullness')
-        && codes(d, 'health', 8) && codes(d, 'uses', 8) && codes(d, 'items', 90);
+        && d.group in ['medical', 'student', 'working', 'carer', 'older', 'other']
+        && d.age is int && d.age >= 18 && d.age <= 110
+        && d.gender in ['male', 'female', 'other']
+        && (d.group == 'medical'
+          ? d.year in ['1', '2', '3', '4'] && d.residence in ['hosteler', 'day_scholar']
+          : !('year' in d) && !('residence' in d))
+        && (!('mealPhone' in d) || d.mealPhone in ['never', 'some', 'half', 'most', 'every'])
+        && d.sas is list && d.sas.size() == 10 && d.sas.join(',').matches('^[1-6](,[1-6])*$')
+        && d.aebq is list && d.aebq.size() == 7 && d.aebq.join(',').matches('^[1-5](,[1-5])*$')
+        && d.meq is list && d.meq.size() == 10 && d.meq.join(',').matches('^[1-4](,[1-4])*$');
     }
-
     function validPerson(d) {
       return d.keys().hasOnly(['name', 'email', 'submittedAt'])
         && d.keys().hasAny(['name', 'email'])

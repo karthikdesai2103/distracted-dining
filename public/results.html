@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Survey results | Distracted Dining</title>
-<meta name="description" content="Survey totals on phones at meals, eating speed and fullness, compared across groups of people.">
+<meta name="description" content="Survey totals on smartphone use, eating speed and fullness, compared across groups of people.">
 <meta property="og:title" content="Survey results | Distracted Dining">
-<meta property="og:description" content="Survey totals on phones at meals, eating speed and fullness, compared across groups of people.">
+<meta property="og:description" content="Survey totals on smartphone use, eating speed and fullness, compared across groups of people.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/site.css">
 <script src="js/firebase-config.js" defer></script>
@@ -35,15 +35,17 @@
 <section id="no-results" class="card empty" hidden><h2></h2><p></p><a class="u54" href="survey.html">Take the survey</a></section>
 <div id="results" hidden>
 <div id="tabs" role="group" aria-label="Choose a group"></div>
-<div class="kpis"><div><span>Answers</span><strong id="k-n"></strong><small><span data-who>all groups</span></small></div><div><span>Phone out at most meals</span><strong id="k-out"></strong><small>Most meals or every meal</small></div><div><span>Main meal under 10 minutes</span><strong id="k-quick"></strong><small>Self-reported time</small></div><div><span>Often notice fullness</span><strong id="k-full"></strong><small>Often or almost always</small></div></div>
+<div class="kpis"><div><span>Answers</span><strong id="k-n"></strong><small><span data-who>all groups</span></small></div><div><span>High smartphone use score</span><strong id="k-phone"></strong><small>At or above the scale’s cut-off</small></div><div><span>Gets full easily</span><strong id="k-full"></strong><small>Average, from 1 (low) to 5 (high)</small></div><div><span>Eats slowly</span><strong id="k-slow"></strong><small>Average, from 1 (low) to 5 (high)</small></div><div><span>Notices the food</span><strong id="k-aware"></strong><small>Average, from 1 (low) to 4 (high)</small></div></div>
 <div class="cards">
-<section class="card"><h3 class="u172">How often is a phone out during meals?</h3><p class="hint">Share of answers, <span data-who>all groups</span></p><div id="c-often"></div></section>
-<section class="card"><h3 class="u172">Which groups have a phone out at most meals?</h3><p class="hint">Share of each group who said most or every meal</p><div id="c-groups"></div></section>
-<section class="card"><h3 class="u172">Do people notice when they are full?</h3><p class="hint">Share who often or almost always notice, by phone habit</p><ul class="key"><li><i class="u173"></i>Phone out at half of meals or fewer</li><li><i class="u174"></i>Phone out at most meals</li></ul><div id="c-full"></div></section>
-<section class="card"><h3 class="u172">What are people doing on the phone?</h3><p class="hint">Share of people who use a phone at meals, <span data-who>all groups</span>. They could choose several.</p><div id="c-uses"></div></section>
+<section class="card"><h3 class="u172">Which groups have high smartphone use scores?</h3><p class="hint">Share of each group at or above the cut-off on the Smartphone Addiction Scale</p><div id="c-groups"></div></section>
+<section class="card"><h3 class="u172">What do people say about their phones?</h3><p class="hint">Share who agree, at least weakly, <span data-who>all groups</span></p><div id="c-agree"></div></section>
+<section class="card"><h3 class="u172">Do phone habits go with appetite?</h3><p class="hint">Average score from 1 to 5, <span data-who>all groups</span></p><ul class="key"><li><i class="u173"></i>Below the cut-off</li><li><i class="u174"></i>At or above the cut-off</li></ul><div id="c-eating"></div></section>
+<section class="card"><h3 class="u172">Do phone habits go with mindful eating?</h3><p class="hint">Average score from 1 to 4, <span data-who>all groups</span></p><ul class="key"><li><i class="u173"></i>Below the cut-off</li><li><i class="u174"></i>At or above the cut-off</li></ul><div id="c-mindful"></div></section>
+<div data-meal-phone><section class="card"><h3 class="u172">How often is a phone out during meals?</h3><p class="hint">Share of answers, <span data-who>all groups</span></p><div id="c-often"></div></section></div>
+<div data-meal-phone><section class="card"><h3 class="u172">Which groups have a phone out at most meals?</h3><p class="hint">Share of each group who said most or every meal</p><div id="c-out"></div></section></div>
 </div>
-<section class="card"><h3 class="u172">The same figures as a table</h3><p class="hint"><span id="hidden-note"></span> <span id="updated"></span></p><div class="scroll" tabindex="0" role="region" aria-label="Results table"><table id="table"><thead><tr><th scope="col">Group</th><th scope="col">Answers</th><th scope="col">Phone out at most meals</th><th scope="col">Main meal under 10 minutes</th><th scope="col">Often notice fullness</th></tr></thead><tbody></tbody></table></div></section>
-<section class="card dark"><h3 class="u175">How to read these results</h3><p class="u36">People described their own habits, and they chose to take part. The charts can show that two things go together. They cannot show that one causes the other. Answers from people with a condition, medicine or fast that affects appetite are analysed separately and are not in these charts.</p><a class="u176" href="survey.html">Add your answers</a></section>
+<section class="card"><h3 class="u172">The same figures as a table</h3><p class="hint"><span id="hidden-note"></span> <span id="updated"></span></p><div class="scroll" tabindex="0" role="region" aria-label="Results table"><table id="table"><thead><tr><th scope="col">Group</th><th scope="col">Answers</th><th scope="col">High phone score</th><th scope="col">Gets full easily (1 to 5)</th><th scope="col">Eats slowly (1 to 5)</th><th scope="col">Notices the food (1 to 4)</th><th scope="col">Stays focused (1 to 4)</th></tr></thead><tbody></tbody></table></div></section>
+<section class="card dark"><h3 class="u175">How to read these results</h3><p class="u36">People described their own habits, and they chose to take part. The charts can show that two things go together. They cannot show that one causes the other. A high smartphone score is not a diagnosis. Its cut-offs, 31 for men and 33 for women, were set in a study of adolescents (Kwon et al., 2013), so people who chose “Other” are not in those comparisons.</p><a class="u176" href="survey.html">Add your answers</a></section>
 </div></div></main>
 <footer class="u55"><div class="u56">
 <div class="u57"><span class="u58">Mindless bites, mindful futures</span><p class="u59">An awareness project on smartphones and eating habits, for anyone who eats with a screen nearby. Run by a research team at [COLLEGE NAME].</p></div>

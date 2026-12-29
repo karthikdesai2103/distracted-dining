@@ -21,7 +21,7 @@ Until `public/js/firebase-config.js` is filled in, the site is a practice copy: 
 6. Under App Check, register the web app with reCAPTCHA Enterprise and put the site key in `appCheckKey`. Turn on enforcement for Firestore after a test answer has gone through.
 7. Replace `[COLLEGE NAME]`, `[CONTACT]`, `[EMAIL]` and `[APPROVAL NUMBER]` in `src/`, and run the build.
 8. In `.firebaserc`, set your project ID. Then run `npx firebase-tools login` and `npx firebase-tools deploy`.
-9. Open `/research.html`, sign in, and open the survey when the study team is ready. The button stays off until the questionnaire statements are added.
+9. Open `/research.html`, sign in, and open the survey when the study team is ready. The button stays off until the `approved` is set to `true` in `survey-questions.js`, which you do after step 7.
 
 ## Tests
 

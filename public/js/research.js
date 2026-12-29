@@ -11,11 +11,11 @@
   });
   function counts() {
     const list = [['Answers received', rows.length], ['Left a name or email', people.length], [`Count toward the study target of ${S.studyTarget}`, rows.filter(X.eligible).length],
-      ['Analysed separately', rows.filter(X.separate).length], ['Identical to another answer', X.repeats(rows).filter(Boolean).length]];
+      ['Identical to another answer', X.repeats(rows).filter(Boolean).length]];
     $('#counts').replaceChildren(...list.map(([t, n]) => el('div', {}, el('dt', {}, t), el('dd', {}, String(n)))));
     $('#open-state').textContent = open ? 'The survey is open.' : 'The survey is closed.';
     $('#toggle').textContent = open ? 'Close the survey' : 'Open the survey';
-    const blocked = !open && !Store.practice && !S.ready();
+    const blocked = !open && !Store.practice && !S.approved;
     $('#toggle').disabled = blocked;
     $('#blocked').hidden = !blocked;
   }
