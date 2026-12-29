@@ -12,8 +12,8 @@ facts=''.join(f'<li><strong>{a}</strong><p>{b}</p></li>' for a,b in [
 ('Every question needs an answer','Three questions check whether you can take part. We never save your answers to those three.'),
 ('Your name is up to you','You can leave your name and email, or keep both blank. We store them apart from your answers. Only the study team can match the two, and we never show them on this website.'),
 ('How we use it','Your answers are used only for research. This website shows them only as totals for groups of 10 people or more.'),
-('Changing your mind','If you leave your email, you can write to us later and we will delete your answers and details. If you do not, we cannot tell which answers are yours.'),
-('Questions first?',f'Write to the study team at {EMAIL or "[EMAIL]"}. Ethics approval: {APPROVAL or "[APPROVAL NUMBER]"}.')])
+]+([('Changing your mind','If you leave your email, you can write to us later and we will delete your answers and details. If you do not, we cannot tell which answers are yours.'),
+('Questions first?',f'Write to the study team at {EMAIL}.')] if EMAIL else [])+([('Ethics approval',f'This study was approved under number {APPROVAL}.')] if APPROVAL else []))
 CONTACT_FIELDS='''<fieldset id="contact" class="q"><legend>Who are you? <span data-optional>(optional)</span></legend><p class="hint">Only the study team can see this. They may use it to contact you about the study.</p><div class="contact"><label for="p-name">Name<input id="p-name" type="text" autocomplete="name" maxlength="100"></label><label for="p-email">Email<input id="p-email" type="email" autocomplete="email" maxlength="200"></label></div></fieldset>'''
 F=lambda n: f'<div data-fields="{n}" class="fields"></div>'
 steps=[step(0,'Before you start','You are invited to take part in “Distracted Dining: Association Between Smartphone Use During Meals, Eating Rate and Satiety”.',f'<ul class="facts">{facts}</ul><label class="agree"><input type="checkbox" id="agree"><span>I am 18 or older. I provide my consent and confirm that I am taking part in this study voluntarily.</span></label>'),
