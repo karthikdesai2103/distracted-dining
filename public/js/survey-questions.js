@@ -4,6 +4,10 @@
   const SURVEY = {
     version: 'draft-1',
     studyTarget: 428,
+    // Who filled in the survey: 'optional', 'required' or 'none'.
+    // Details are saved apart from the answers, under the same code.
+    // If you change this, check the consent text in src/app_pages.py too.
+    contact: 'optional',
     questions: {
       group: { step: 'about', title: 'Which group fits you best?', hint: 'Pick the one that shapes most of your meals.', options: [
         ['medical', 'Undergraduate medical student'], ['student', 'Other student'], ['working', 'Working adult'],

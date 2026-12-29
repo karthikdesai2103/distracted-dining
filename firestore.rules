@@ -28,10 +28,25 @@ service cloud.firestore {
         && codes(d, 'health', 8) && codes(d, 'uses', 8) && codes(d, 'items', 90);
     }
 
+    function validPerson(d) {
+      return d.keys().hasOnly(['name', 'email', 'submittedAt'])
+        && d.keys().hasAny(['name', 'email'])
+        && d.submittedAt == request.time
+        && (!('name' in d) || (d.name is string && d.name.size() > 0 && d.name.size() <= 100))
+        && (!('email' in d) || (d.email is string && d.email.size() <= 200 && d.email.matches('^[^@\\s]+@[^@\\s]+[.][^@\\s]+$')));
+    }
+
     match /responses/{id} {
       allow create: if surveyIsOpen() && validAnswer(request.resource.data);
       allow read: if isResearcher();
       // No update or delete from the website, for anyone.
+    }
+    // Names and emails, kept apart from the answers. Each must arrive together with its answers.
+    match /participants/{id} {
+      allow create: if surveyIsOpen() && validPerson(request.resource.data)
+        && !exists(/databases/$(database)/documents/responses/$(id))
+        && existsAfter(/databases/$(database)/documents/responses/$(id));
+      allow read: if isResearcher();
     }
     match /public/{name} {
       allow get: if name in ['summary', 'status'];

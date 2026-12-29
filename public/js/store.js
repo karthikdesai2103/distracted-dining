@@ -11,7 +11,12 @@
 
   const practiceStore = {
     async isOpen() { return local.get('open', true); },
-    async submit(answers) { local.set('responses', local.get('responses', []).concat(Object.assign({ submitted: new Date().toISOString() }, answers))); },
+    async submit(answers, person) {
+      const id = 'practice-' + Date.now().toString(36), submitted = new Date().toISOString();
+      local.set('responses', local.get('responses', []).concat(Object.assign({ id, submitted }, answers)));
+      if (person) local.set('participants', local.get('participants', []).concat(Object.assign({ id, submitted }, person)));
+    },
+    async participants() { return local.get('participants', []); },
     async summary() { return local.get('summary', null); },
     onUser(cb) { cb({ name: 'Practice researcher', allowed: true }); },
     async signIn() {}, async signOut() {},
@@ -19,7 +24,7 @@
     async publish(s) { local.set('summary', Object.assign({ updated: new Date().toISOString() }, s)); },
     async setOpen(v) { local.set('open', v); },
     async addMadeUp() { local.set('responses', local.get('responses', []).filter(r => !r.practice).concat(window.SUMMARY.madeUp(200))); },
-    async clear() { local.set('responses', []); local.set('summary', null); }
+    async clear() { local.set('responses', []); local.set('participants', []); local.set('summary', null); }
   };
 
   let started;
@@ -43,9 +48,22 @@
     return { m, auth };
   })().catch(e => { authed = null; throw e; }));
 
+  async function list(name) {
+    const { fs, db } = await start();
+    const snap = await fs.getDocs(fs.query(fs.collection(db, name), fs.orderBy('submittedAt')));
+    return snap.docs.map(d => { const r = d.data(); return Object.assign({}, r, { id: d.id, submitted: r.submittedAt.toDate().toISOString() }); });
+  }
+
   const liveStore = {
     async isOpen() { const { fs, db } = await start(); const d = await fs.getDoc(fs.doc(db, 'public/status')); return d.exists() && d.data().open === true; },
-    async submit(answers) { const { fs, db } = await start(); await fs.addDoc(fs.collection(db, 'responses'), Object.assign({}, answers, { submittedAt: fs.serverTimestamp() })); },
+    // The answers and the person's details share one random code and are saved together or not at all.
+    async submit(answers, person) {
+      const { fs, db } = await start(), both = fs.writeBatch(db), ref = fs.doc(fs.collection(db, 'responses'));
+      both.set(ref, Object.assign({}, answers, { submittedAt: fs.serverTimestamp() }));
+      if (person) both.set(fs.doc(db, 'participants', ref.id), Object.assign({}, person, { submittedAt: fs.serverTimestamp() }));
+      await both.commit();
+    },
+    async participants() { return list('participants'); },
     async summary() { const { fs, db } = await start(); const d = await fs.getDoc(fs.doc(db, 'public/summary')); if (!d.exists()) return null; const s = d.data(); return Object.assign({}, s, { updated: s.updatedAt.toDate().toISOString() }); },
     async onUser(cb) {
       const { fs, db } = await start(), { m, auth } = await startAuth();
@@ -62,11 +80,7 @@
       return m.signInWithPopup(auth, new m.GoogleAuthProvider());
     },
     async signOut() { const { m, auth } = await startAuth(); return m.signOut(auth); },
-    async responses() {
-      const { fs, db } = await start();
-      const snap = await fs.getDocs(fs.query(fs.collection(db, 'responses'), fs.orderBy('submittedAt')));
-      return snap.docs.map(d => { const r = d.data(); return Object.assign({}, r, { submitted: r.submittedAt.toDate().toISOString() }); });
-    },
+    async responses() { return list('responses'); },
     async publish(s) { const { fs, db } = await start(); await fs.setDoc(fs.doc(db, 'public/summary'), Object.assign({}, s, { updatedAt: fs.serverTimestamp() })); },
     async setOpen(v) { const { fs, db } = await start(); await fs.setDoc(fs.doc(db, 'public/status'), { open: v }); }
   };

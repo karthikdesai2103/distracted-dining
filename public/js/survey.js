@@ -25,6 +25,23 @@
   Object.entries(S.questions).forEach(([id, q]) => form.querySelector(`[data-fields=${q.step}]`).append(question(id, q)));
   form.querySelector('[data-fields=scales]').append(...S.scales.map(scale));
 
+  const contact = $('#contact');
+  if (S.contact === 'none') contact.remove();
+  else {
+    if (S.contact === 'required') contact.querySelectorAll('input').forEach(i => { i.required = true; });
+    contact.querySelectorAll('[data-optional]').forEach(n => { n.hidden = S.contact === 'required'; });
+  }
+  // Returns the person's details, null if they left them out, or a message if something needs fixing.
+  function person() {
+    if (S.contact === 'none') return null;
+    const name = $('#p-name'), email = $('#p-email'), p = {};
+    if (S.contact === 'required' && !name.value.trim()) { name.focus(); return 'Please enter your name.'; }
+    if ((S.contact === 'required' && !email.value.trim()) || (email.value.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.value.trim()))) { email.focus(); return 'Please enter an email address like name@example.com.'; }
+    if (name.value.trim()) p.name = name.value.trim();
+    if (email.value.trim()) p.email = email.value.trim();
+    return p.name || p.email ? p : null;
+  }
+
   function show(to, focus) {
     step = to;
     sections.forEach((s, i) => { s.hidden = i !== step; });
@@ -50,7 +67,7 @@
     if (Object.keys(answers).length < 3) { hint.textContent = 'Please answer at least one question before you finish.'; return; }
     sending = true; next.disabled = back.disabled = true; hint.textContent = 'Sending your answers…';
     try {
-      await Store.submit(answers);
+      await Store.submit(answers, person());
       Store.local.set('taken', true);
       form.reset(); show(last, true);
     } catch (e) {
@@ -62,6 +79,7 @@
     e.preventDefault();
     if (sending) return;
     if (step === 0 && !$('#agree').checked) { hint.textContent = 'Please tick the box above to continue.'; $('#agree').focus(); return; }
+    if (step === 1 && typeof person() === 'string') { hint.textContent = person(); return; }
     if (step === last - 1) send(); else show(step + 1, true);
   });
   back.addEventListener('click', () => show(step - 1, true));

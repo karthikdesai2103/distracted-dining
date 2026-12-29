@@ -1,6 +1,6 @@
 (function () {
   const { el } = UI, $ = s => document.querySelector(s), X = window.SUMMARY, S = window.SURVEY;
-  let rows = [], open = false;
+  let rows = [], people = [], open = false;
   const say = t => { $('#status').textContent = t; };
   function view(name) { ['#signed-out', '#not-allowed', '#tools'].forEach(id => { $(id).hidden = id !== name; }); }
   // Runs a button's job once at a time and reports a failure in words.
@@ -10,7 +10,7 @@
     b.disabled = false; if (!$('#tools').hidden) counts();
   });
   function counts() {
-    const list = [['Answers received', rows.length], [`Count toward the study target of ${S.studyTarget}`, rows.filter(X.eligible).length],
+    const list = [['Answers received', rows.length], ['Left a name or email', people.length], [`Count toward the study target of ${S.studyTarget}`, rows.filter(X.eligible).length],
       ['Analysed separately', rows.filter(X.separate).length], ['Identical to another answer', X.repeats(rows).filter(Boolean).length]];
     $('#counts').replaceChildren(...list.map(([t, n]) => el('div', {}, el('dt', {}, t), el('dd', {}, String(n)))));
     $('#open-state').textContent = open ? 'The survey is open.' : 'The survey is closed.';
@@ -19,20 +19,22 @@
     $('#toggle').disabled = blocked;
     $('#blocked').hidden = !blocked;
   }
-  async function load() { rows = await Store.responses(); open = await Store.isOpen(); counts(); }
+  async function load() { [rows, people] = await Promise.all([Store.responses(), Store.participants()]); open = await Store.isOpen(); counts(); }
 
   job('#sign-in', 'Opening Google sign-in…', () => Store.signIn());
   document.querySelectorAll('[data-sign-out]').forEach(b => b.addEventListener('click', () => Store.signOut()));
   job('#update', 'Adding up the answers…', async () => { await load(); await Store.publish(X.summarise(rows)); return 'The public results page is up to date.'; });
   job('#toggle', 'Saving…', async () => { await Store.setOpen(!open); open = !open; return open ? 'The survey is open.' : 'The survey is closed.'; });
-  job('#download', 'Preparing the spreadsheet…', async () => {
+  const download = (id, name, make) => job(id, 'Preparing the spreadsheet…', async () => {
     await load();
     if (window.PREVIEW) return 'Downloads work on the finished website, not in this preview.';
-    const url = URL.createObjectURL(new Blob([X.toCsv(rows)], { type: 'text/csv' }));
-    el('a', { href: url, download: 'distracted-dining-answers.csv' }).click();
+    const url = URL.createObjectURL(new Blob([make()], { type: 'text/csv' }));
+    el('a', { href: url, download: name }).click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     return 'The spreadsheet has been downloaded. Please store it somewhere only the study team can open.';
   });
+  download('#download', 'distracted-dining-answers.csv', () => X.toCsv(rows));
+  download('#download-people', 'distracted-dining-participants.csv', () => X.peopleCsv(people));
   if (Store.practice) {
     $('#practice-tools').hidden = false;
     document.querySelectorAll('[data-sign-out]').forEach(b => { b.hidden = true; });

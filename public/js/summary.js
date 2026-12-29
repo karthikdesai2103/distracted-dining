@@ -59,19 +59,22 @@
     return all.map(r => seen[sameKey(r)] > 1);
   }
 
+  // A leading apostrophe stops a spreadsheet treating a value as a formula.
+  const cell = v => { let t = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
+  const sheet = lines => '\ufeff' + lines.map(l => l.map(cell).join(',')).join('\r\n');
+
   function toCsv(all) {
     const items = S.scales.flatMap(s => s.items.map(i => i[0]));
-    const head = ['submitted', 'version'].concat(KEYS, items, ['study_eligible', 'analysed_separately', 'identical_to_another']);
+    const head = ['code', 'submitted', 'version'].concat(KEYS, items, ['study_eligible', 'analysed_separately', 'identical_to_another']);
     const rep = repeats(all);
-    // A leading apostrophe stops a spreadsheet treating a value as a formula.
-    const cell = v => { let t = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
     const yes = b => b ? 'yes' : 'no';
     const lines = all.map((r, i) => {
       const scale = Object.fromEntries((r.items || []).map(x => x.split(':')));
-      return [r.submitted, r.version].concat(KEYS.map(k => [].concat(r[k] || []).join('; ')), items.map(k => scale[k]), [yes(eligible(r)), yes(separate(r)), yes(rep[i])]);
+      return [r.id, r.submitted, r.version].concat(KEYS.map(k => [].concat(r[k] || []).join('; ')), items.map(k => scale[k]), [yes(eligible(r)), yes(separate(r)), yes(rep[i])]);
     });
-    return '\ufeff' + [head].concat(lines).map(l => l.map(cell).join(',')).join('\r\n');
+    return sheet([head].concat(lines));
   }
+  const peopleCsv = people => sheet([['code', 'submitted', 'name', 'email']].concat(people.map(p => [p.id, p.submitted, p.name, p.email])));
 
   function made_up(count) { // Invented answers for trying out the practice copy.
     let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -89,6 +92,6 @@
     });
   }
 
-  const api = { MIN, GROUPS, summarise, eligible, separate, repeats, toCsv, madeUp: made_up };
+  const api = { MIN, GROUPS, summarise, eligible, separate, repeats, toCsv, peopleCsv, madeUp: made_up };
   if (typeof module !== 'undefined') module.exports = api; else window.SUMMARY = api;
 })();
