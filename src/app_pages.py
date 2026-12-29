@@ -13,16 +13,16 @@ facts=''.join(f'<li><strong>{a}</strong><p>{b}</p></li>' for a,b in [
 ('Your name is up to you','You can leave your name and email, or keep both blank. We store them apart from your answers. Only the study team can match the two, and we never show them on this website.'),
 ('How we use it','Your answers are used only for research. This website shows them only as totals for groups of 10 people or more.'),
 ('Changing your mind','If you leave your email, you can write to us later and we will delete your answers and details. If you do not, we cannot tell which answers are yours.'),
-('Questions first?','Write to the study team at [EMAIL]. Ethics approval: [APPROVAL NUMBER].')])
-CONTACT='''<fieldset id="contact" class="q"><legend>Who are you? <span data-optional>(optional)</span></legend><p class="hint">Only the study team can see this. They may use it to contact you about the study.</p><div class="contact"><label for="p-name">Name<input id="p-name" type="text" autocomplete="name" maxlength="100"></label><label for="p-email">Email<input id="p-email" type="email" autocomplete="email" maxlength="200"></label></div></fieldset>'''
+('Questions first?',f'Write to the study team at {EMAIL or "[EMAIL]"}. Ethics approval: {APPROVAL or "[APPROVAL NUMBER]"}.')])
+CONTACT_FIELDS='''<fieldset id="contact" class="q"><legend>Who are you? <span data-optional>(optional)</span></legend><p class="hint">Only the study team can see this. They may use it to contact you about the study.</p><div class="contact"><label for="p-name">Name<input id="p-name" type="text" autocomplete="name" maxlength="100"></label><label for="p-email">Email<input id="p-email" type="email" autocomplete="email" maxlength="200"></label></div></fieldset>'''
 F=lambda n: f'<div data-fields="{n}" class="fields"></div>'
 steps=[step(0,'Before you start','You are invited to take part in “Distracted Dining: Association Between Smartphone Use During Meals, Eating Rate and Satiety”.',f'<ul class="facts">{facts}</ul><label class="agree"><input type="checkbox" id="agree"><span>I am 18 or older. I provide my consent and confirm that I am taking part in this study voluntarily.</span></label>'),
-step(1,'About you','This helps us compare groups fairly.',CONTACT+F('about')),
+step(1,'About you','This helps us compare groups fairly.',CONTACT_FIELDS+F('about')),
 step(2,'Can you take part?','We ask because medicines and eating disorders can change appetite. These answers are not saved.',F('checks')),
 step(3,'Your phone','Choose the answer that fits you best.',F('phone')),
 step(4,'Your appetite','Think about how you usually eat.',F('appetite')),
 step(5,'Your attention','Think about how you usually eat.',F('mindful')),
-step(6,'Thank you for taking part','Your answers join everyone else’s as totals. If you left your name or email, only the study team can see it.',f'<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px">{btn("See the results","results.html")}{link("Try a phone-free meal","seven-meals.html")}</div>'+p('If any question here brought up worries about food or eating, please talk to a doctor or a counselling service. You can reach us at [CONTACT].',A,17))]
+step(6,'Thank you for taking part','Your answers join everyone else’s as totals. If you left your name or email, only the study team can see it.',f'<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px">{btn("See the results","results.html")}{link("Try a phone-free meal","seven-meals.html")}</div>'+p('If any question here brought up worries about food or eating, please talk to a doctor or a counselling service.'+(f' You can reach us at {CONTACT}.' if CONTACT else ''),A,17))]
 prog=''.join(f'<li><b>{i+1}</b><span>{t}</span></li>' for i,t in enumerate(['Your consent','About you','Can you take part?','Your phone','Your appetite','Your attention','Finish']))
 body=top(T,'survey.html','How do you really eat?','It takes about 5 minutes. There are no right answers, so please answer honestly.')+f'''
 <main id="main" style="padding: clamp(40px, 5vw, 80px) max(5vw, 20px) clamp(52px, 7vw, 104px)"><div style="{BOX}">

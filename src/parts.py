@@ -1,4 +1,9 @@
 import re
+# Fill these in, then run build.py. While one is empty, the pages leave its sentence out.
+COLLEGE=''   # shown in the footer of every page
+CONTACT=''   # who a participant can turn to, such as a phone number or office
+EMAIL=''     # the study team's email address
+APPROVAL=''  # ethics approval number, shown on the consent page
 T,A,R,S,L,G,W='#FFC229','#3B1040','#C92E1A','#CDD4D8','#EEF1F2','#1F6B45','#FFFFFF'
 H="font-family: Gabarito, 'Trebuchet MS', sans-serif"
 PAD="padding: clamp(52px, 7vw, 104px) max(5vw, 20px)"
@@ -21,9 +26,9 @@ def nav(cur,fg=A,mk=(A,T)):
 def foot():
     ls=''.join(f'<a href="{u}" style="display: inline-flex; align-items: center; min-height: 44px; color: {W}; font-size: 16px; text-decoration: none">{t}</a>\n' for t,u in PAGES+[('The study','study.html')])
     return f'''<footer style="background: {A}; padding: 56px max(5vw, 20px)"><div style="{BOX}; {grid(260,'36px 56px')}">
-<div style="display: flex; flex-direction: column; gap: 14px"><span style="{H}; font-weight: 700; font-size: 26px; color: {T}">Mindless bites, mindful futures</span>{p('An awareness project on smartphones and eating habits, for anyone who eats with a screen nearby. Run by a research team at [COLLEGE NAME].',W,16)}</div>
+<div style="display: flex; flex-direction: column; gap: 14px"><span style="{H}; font-weight: 700; font-size: 26px; color: {T}">Mindless bites, mindful futures</span>{p('An awareness project on smartphones and eating habits, for anyone who eats with a screen nearby. Run by a student research team'+(f' at {COLLEGE}' if COLLEGE else '')+'.',W,16)}</div>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; align-content: start">{ls}</div>
-<div style="display: flex; flex-direction: column; gap: 14px">{p('This site offers general information, not medical advice. If food or eating is causing you distress, please talk to a doctor or a counselling service. You can reach us at [CONTACT].',W,16)}{p('Study team: [EMAIL]',W,16)}</div>
+<div style="display: flex; flex-direction: column; gap: 14px">{p('This site offers general information, not medical advice. If food or eating is causing you distress, please talk to a doctor or a counselling service.'+(f' You can reach us at {CONTACT}.' if CONTACT else ''),W,16)}{p(f'Study team: {EMAIL}',W,16) if EMAIL else ''}</div>
 </div></footer>'''
 # --- illustrations
 def comp(x,y,w,h,r=26): return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="#A9B4BA"/><rect x="{x+4}" y="{y+7}" width="{w-6}" height="{h-9}" rx="{r-3}" fill="#E3E8EA"/>'
