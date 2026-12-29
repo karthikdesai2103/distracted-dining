@@ -24,6 +24,7 @@ def page(name,d,root=''):
     title=d['title'] if name=='index.html' else d['title']+' | Distracted Dining'
     need=list(d['scripts'])
     if name in('meal-check.html','seven-meals.html'): need=['firebase-config.js','store.js','ui.js']+need
+    need=['contact-email.js','contact.js']+need
     d['need']=need
     js=''.join(f'<script src="{root}js/{s}" defer></script>\n' for s in need)
     return f'''<!DOCTYPE html>
@@ -56,7 +57,7 @@ if '--preview' in sys.argv:
     import base64
     f=lambda n:'data:font/woff2;base64,'+base64.b64encode((pub/'fonts'/n).read_bytes()).decode()
     c=re.sub(r'url\(\.\./fonts/([^)]+)\)',lambda m:f'url({f(m.group(1))})',full)
-    libs=['firebase-config.js','survey-questions.js','summary.js','store.js','ui.js']
+    libs=['firebase-config.js','contact-email.js','contact.js','survey-questions.js','summary.js','store.js','ui.js']
     per={n:[s for s in d['need'] if s not in libs] for n,d in parts.OUT.items()}
     tpl=''.join(f'<template data-page="{n[:-5]}" data-title="{html.escape(d["title"])}">{d["markup"]}</template>\n' for n,d in parts.OUT.items())
     fns=',\n'.join(f"'{n[:-5]}': function () {{\n{''.join((pub/'js'/s).read_text() for s in ss)}\n}}" for n,ss in per.items())
@@ -81,7 +82,7 @@ function note(t) {{ const n = document.createElement('div'); n.className = 'prev
 function go(name, part) {{
   const t = document.querySelector(`template[data-page="${{name}}"]`); if (!t) return;
   document.getElementById('page').replaceChildren(t.content.cloneNode(true));
-  document.title = t.dataset.title; now = name; START[name]();
+  document.title = t.dataset.title; now = name; window.showContactEmail(); START[name]();
   const spot = part && document.getElementById(part); if (spot) spot.scrollIntoView({{ behavior: 'instant' }}); else scrollTo({{ top: 0, behavior: 'instant' }});
 }}
 function route() {{ const h = location.hash.slice(1); if (h && document.querySelector(`template[data-page="${{h}}"]`)) {{ if (h !== now) go(h); }} else if (!now) go('index'); }}

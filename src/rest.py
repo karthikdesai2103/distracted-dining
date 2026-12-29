@@ -95,5 +95,6 @@ f'<dl style="margin: 0">{fact("Study type","Cross-sectional, observational")}{fa
 </div></div></section>
 <section style="background: {T}; {PAD}"><div style="{BOX}; display: flex; flex-direction: column; gap: 40px"><div style="{grid(440,'24px 80px')}">{h2('One form, six short sections')}{p('Taking part is your choice, and your identity stays confidential.',A,19)}</div><ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 16px">{fl}</ol></div></section>
 <section style="{PAD}"><div style="{BOX}; {grid(440,'24px 80px')}">{h2('What the findings could support')}{p('Lifestyle counselling, student wellness programmes and campus ideas such as phone-free mealtimes, which would need to be tested first. Because this study takes one snapshot in time, it can show patterns but cannot prove that phones cause them.',A,19)}</div></section>
+<section id="contact" data-needs-email hidden style="background: {S}; {PAD}"><div style="{BOX}; {grid(440,'24px 80px')}">{h2('Want to know more?')}<div style="display: flex; flex-direction: column; gap: 14px">{p('Write to the study team for more information about the study or this website.',A,19)}{p(mail(A),A,24)}</div></div></section>
 {foot()}'''
 write('study.html','The study',body,'A cross-sectional study of smartphone use, eating rate and satiety among undergraduate medical students.')

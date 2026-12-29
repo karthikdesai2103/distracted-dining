@@ -2,7 +2,7 @@ import re
 # Fill these in, then run build.py. While one is empty, the pages leave its sentence out.
 COLLEGE=''   # shown in the footer of every page
 CONTACT=''   # who a participant can turn to, such as a phone number or office
-EMAIL=''     # the study team's email address
+# The contact email is separate: public/js/contact-email.js
 APPROVAL=''  # ethics approval number, shown on the consent page
 T,A,R,S,L,G,W='#FFC229','#3B1040','#C92E1A','#CDD4D8','#EEF1F2','#1F6B45','#FFFFFF'
 H="font-family: Gabarito, 'Trebuchet MS', sans-serif"
@@ -28,7 +28,7 @@ def foot():
     return f'''<footer style="background: {A}; padding: 56px max(5vw, 20px)"><div style="{BOX}; {grid(260,'36px 56px')}">
 <div style="display: flex; flex-direction: column; gap: 14px"><span style="{H}; font-weight: 700; font-size: 26px; color: {T}">Mindless bites, mindful futures</span>{p('An awareness project on smartphones and eating habits, for anyone who eats with a screen nearby. Run by a student research team'+(f' at {COLLEGE}' if COLLEGE else '')+'.',W,16)}</div>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; align-content: start">{ls}</div>
-<div style="display: flex; flex-direction: column; gap: 14px">{p('This site offers general information, not medical advice. If food or eating is causing you distress, please talk to a doctor or a counselling service.'+(f' You can reach us at {CONTACT}.' if CONTACT else ''),W,16)}{p(f'Study team: {EMAIL}',W,16) if EMAIL else ''}</div>
+<div style="display: flex; flex-direction: column; gap: 14px">{p('This site offers general information, not medical advice. If food or eating is causing you distress, please talk to a doctor or a counselling service.'+(f' You can reach us at {CONTACT}.' if CONTACT else ''),W,16)}<div data-needs-email hidden>{p('For more information, write to '+mail(T)+'.',W,16)}</div></div>
 </div></footer>'''
 # --- illustrations
 def comp(x,y,w,h,r=26): return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="#A9B4BA"/><rect x="{x+4}" y="{y+7}" width="{w-6}" height="{h-9}" rx="{r-3}" fill="#E3E8EA"/>'
@@ -59,6 +59,8 @@ def tray(ph,label,style):
     if ph=='hero': s+=phone(330,300,-9)
     else: s+='<g transform="translate(700 90)"><rect x="8" y="150" width="16" height="280" rx="8" fill="#164F33"/><ellipse cx="22" cy="80" rx="34" ry="54" fill="#164F33"/><rect x="0" y="130" width="16" height="290" rx="8" fill="#E3E8EA"/><ellipse cx="8" cy="66" rx="34" ry="54" fill="#E3E8EA"/><ellipse cx="8" cy="66" rx="24" ry="43" fill="#CDD4D8"/></g>'
     return s+'</svg>'
+# A link to the contact email. js/contact.js fills it in and shows the parts marked data-needs-email.
+def mail(c,x=''): return f'<a data-email style="color: {c}; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; overflow-wrap: anywhere; {x}"></a>'
 def h1(t,c): return f'<h1 style="margin: 0; {H}; font-weight: 800; font-size: clamp(42px, 5.4vw, 76px); line-height: 1; letter-spacing: -0.02em; color: {c}; text-wrap: balance">{t}</h1>'
 
 OUT={}

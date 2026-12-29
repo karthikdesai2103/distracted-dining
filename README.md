@@ -19,7 +19,7 @@ The site uses the Firebase project `distracted-dining`. The practice copy made b
 4. In Firestore, make a collection called `researchers`. For each team member, add a document whose ID is their Google email address, in small letters. The document can be empty.
 5. Under Project settings, add a Web app and copy its values into `public/js/firebase-config.js`.
 6. Under App Check, register the web app with reCAPTCHA Enterprise and put the site key in `appCheckKey`. Turn on enforcement for Firestore after a test answer has gone through.
-7. Fill in `COLLEGE`, `CONTACT`, `EMAIL` and `APPROVAL` at the top of `src/parts.py`, run the build, and set `approved` to `true` in `public/js/survey-questions.js`.
+7. Type the contact email into `public/js/contact-email.js` (no build needed). Fill in `COLLEGE`, `CONTACT` and `APPROVAL` at the top of `src/parts.py`, run the build, and set `approved` to `true` in `public/js/survey-questions.js`.
 8. Run `npx firebase-tools login` and `npx firebase-tools deploy`.
 9. Open `/research.html`, sign in, and open the survey when the study team is ready. The button stays off until the `approved` is set to `true` in `survey-questions.js`, which you do after step 7.
 
